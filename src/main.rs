@@ -1,13 +1,17 @@
+use glib::ControlFlow;
 use gtk4::prelude::*;
 use gtk4::{Application, ApplicationWindow, Label};
 
 use gtk4_layer_shell::{Edge, Layer, LayerShell};
+
+mod modules;
 
 fn main() {
     let app = Application::builder()
         .application_id("com.example.swaybar")
         .build();
 
+    println!("{}", modules::clock::now());
     app.connect_activate(|app| {
         let window = ApplicationWindow::builder()
             .application(app)
@@ -30,13 +34,18 @@ fn main() {
         // Optional: reserve space
         window.auto_exclusive_zone_enable();
 
-        let label = Label::new(Some("Joel's PC"));
+        let label = Label::new(Some(&modules::clock::now()));
+        let label_clone = label.clone();
+
+        glib::timeout_add_seconds_local(1, move || {
+            label_clone.set_label(&modules::clock::now());
+
+            ControlFlow::Continue
+        });
 
         window.set_child(Some(&label));
-
         window.present();
     });
 
     app.run();
 }
-
